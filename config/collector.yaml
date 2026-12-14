@@ -1,0 +1,52 @@
+# Example configuration. Every key can be overridden with an environment
+# variable: EC_<SECTION>__<KEY>, e.g. EC_MQTT__HOST=mosquitto.
+log_level: INFO
+
+mqtt:
+  host: mosquitto
+  port: 1883
+  client_id: energy-collector
+  keepalive: 60
+  subscriptions:
+    - topic: site/+/inverter/+/telemetry
+      format: auto          # auto | nested_json | flat_kv | csv_line
+      qos: 1
+      site_level: 1
+      device_level: 3
+    - topic: site/+/datalogger/+/telemetry
+      format: csv_line
+      site_level: 1
+      device_level: 3
+
+storage:
+  sqlite_path: data/energy.db
+  line_protocol_path: data/energy.lp   # optional, remove to disable
+  # influx_url: http://influxdb:8086
+  # influx_org: energy
+  # influx_bucket: telemetry
+  # influx_token: ${set via EC_STORAGE__INFLUX_TOKEN}
+
+alerts:
+  tick_interval_s: 30
+  rules:
+    - type: threshold
+      name: inverter-overtemperature
+      metric: temperature
+      max: 70
+      severity: critical
+    - type: threshold
+      name: dc-voltage-out-of-range
+      metric: dc_voltage
+      min: 150
+      max: 1000
+    - type: rate_of_change
+      name: ac-power-spike
+      metric: ac_power
+      max_per_minute: 3000
+    - type: heartbeat
+      name: device-offline
+      timeout_s: 300
+  notifiers:
+    - type: log
+    # - type: webhook
+    #   url: https://hooks.example.com/energy-alerts
