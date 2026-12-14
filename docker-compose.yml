@@ -1,0 +1,45 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-W", "3"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  collector:
+    build: .
+    command: ["--config", "/app/config/collector.yaml"]
+    environment:
+      EC_MQTT__HOST: mosquitto
+      EC_STORAGE__SQLITE_PATH: /data/energy.db
+      EC_STORAGE__LINE_PROTOCOL_PATH: /data/energy.lp
+      EC_LOG_LEVEL: INFO
+    volumes:
+      - ./config:/app/config:ro
+      - collector-data:/data
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    restart: unless-stopped
+
+  simulator:
+    build: .
+    entrypoint: ["energy-simulator"]
+    environment:
+      SIM_MQTT_HOST: mosquitto
+      SIM_INVERTERS: "3"
+      SIM_INTERVAL: "5"
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mosquitto-data:
+  collector-data:
