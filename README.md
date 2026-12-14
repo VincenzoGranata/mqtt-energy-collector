@@ -79,9 +79,9 @@ Malformed payloads are logged and counted as `rejected`; they never crash the se
 @dataclass(frozen=True)
 class Measurement:
     device_id: str
-    metric: str        # e.g. ac_power, energy_today, temperature
-    value: float       # always in canonical unit
-    unit: str          # W, Wh, degC, V, A, %, W/m2, Hz, var
+    metric: str  # e.g. ac_power, energy_today, temperature
+    value: float  # always in canonical unit
+    unit: str  # W, Wh, degC, V, A, %, W/m2, Hz, var
     timestamp: datetime  # timezone-aware, UTC
     site_id: str | None
 ```
@@ -134,10 +134,13 @@ has no device id, the one extracted from the topic is used.
 ```python
 from energy_collector.parsers import ParserRegistry, PayloadParser
 
+
 class MyParser(PayloadParser):
     name = "my_format"
+
     def can_parse(self, payload: bytes) -> bool: ...
     def parse(self, payload, ctx) -> list[Measurement]: ...
+
 
 registry = ParserRegistry()
 registry.register(MyParser())
