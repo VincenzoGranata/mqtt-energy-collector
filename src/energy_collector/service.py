@@ -28,8 +28,11 @@ def build_repository(settings: Settings) -> MeasurementRepository:
     if cfg.line_protocol_path:
         repos.append(LineProtocolFileRepository(cfg.line_protocol_path))
     if cfg.influx_url:
-        repos.append(InfluxHttpRepository(cfg.influx_url, cfg.influx_org, cfg.influx_bucket,
-                                          cfg.influx_token or ""))
+        repos.append(
+            InfluxHttpRepository(
+                cfg.influx_url, cfg.influx_org, cfg.influx_bucket, cfg.influx_token or ""
+            )
+        )
     return repos[0] if len(repos) == 1 else CompositeRepository(repos)
 
 
@@ -43,8 +46,9 @@ def build_engine(settings: Settings) -> AlertEngine:
 class CollectorService:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        self.pipeline = Pipeline(settings.mqtt.subscriptions, build_repository(settings),
-                                 build_engine(settings))
+        self.pipeline = Pipeline(
+            settings.mqtt.subscriptions, build_repository(settings), build_engine(settings)
+        )
         self._stop = threading.Event()
         cfg = settings.mqtt
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=cfg.client_id)
@@ -86,8 +90,13 @@ class CollectorService:
             while not self._stop.wait(self.settings.alerts.tick_interval_s):
                 self.pipeline.engine.tick()
                 s = self.pipeline.stats
-                log.info("stats received=%d stored=%d rejected=%d alerts=%d",
-                         s.received, s.stored, s.rejected, s.alerts)
+                log.info(
+                    "stats received=%d stored=%d rejected=%d alerts=%d",
+                    s.received,
+                    s.stored,
+                    s.rejected,
+                    s.alerts,
+                )
         finally:
             log.info("shutting down")
             self.client.disconnect()

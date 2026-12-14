@@ -61,20 +61,30 @@ class _EdgeTriggered(AlertRule):
         key = (m.device_id, m.metric)
         if breached and key not in self._active:
             self._active.add(key)
-            return Alert(self.name, m.device_id, self.severity, message, m.metric, m.value,
-                         m.timestamp)
+            return Alert(
+                self.name, m.device_id, self.severity, message, m.metric, m.value, m.timestamp
+            )
         if not breached and key in self._active:
             self._active.discard(key)
-            return Alert(self.name, m.device_id, Severity.INFO, f"{self.name} resolved",
-                         m.metric, m.value, m.timestamp, resolved=True)
+            return Alert(
+                self.name,
+                m.device_id,
+                Severity.INFO,
+                f"{self.name} resolved",
+                m.metric,
+                m.value,
+                m.timestamp,
+                resolved=True,
+            )
         return None
 
 
 class ThresholdRule(_EdgeTriggered):
     """Fires when a metric leaves the ``[min, max]`` band."""
 
-    def __init__(self, name: str, metric: str, min: float | None = None,
-                 max: float | None = None, **kwargs) -> None:
+    def __init__(
+        self, name: str, metric: str, min: float | None = None, max: float | None = None, **kwargs
+    ) -> None:
         super().__init__(name, **kwargs)
         if min is None and max is None:
             raise ValueError(f"rule {name!r}: threshold needs min and/or max")
@@ -129,8 +139,9 @@ class HeartbeatRule(AlertRule):
         self._last_seen[m.device_id] = datetime.now(UTC)
         if m.device_id in self._offline:
             self._offline.discard(m.device_id)
-            return Alert(self.name, m.device_id, Severity.INFO,
-                         f"{m.device_id} back online", resolved=True)
+            return Alert(
+                self.name, m.device_id, Severity.INFO, f"{m.device_id} back online", resolved=True
+            )
         return None
 
     def seen(self, device_id: str, at: datetime) -> None:
@@ -143,8 +154,15 @@ class HeartbeatRule(AlertRule):
             if device not in self._offline and now - last > self.timeout:
                 self._offline.add(device)
                 silent = int((now - last).total_seconds())
-                alerts.append(Alert(self.name, device, self.severity,
-                                    f"{device} offline, no data for {silent}s", timestamp=now))
+                alerts.append(
+                    Alert(
+                        self.name,
+                        device,
+                        self.severity,
+                        f"{device} offline, no data for {silent}s",
+                        timestamp=now,
+                    )
+                )
         return alerts
 
 

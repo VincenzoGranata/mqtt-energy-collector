@@ -47,8 +47,12 @@ class FlatKeyValueParser(PayloadParser):
             doc = json.loads(payload)
         except ValueError:
             return False
-        return isinstance(doc, dict) and "data" not in doc and any(
-            isinstance(v, str) and v[:1].isdigit() for k, v in doc.items() if k not in RESERVED
+        return (
+            isinstance(doc, dict)
+            and "data" not in doc
+            and any(
+                isinstance(v, str) and v[:1].isdigit() for k, v in doc.items() if k not in RESERVED
+            )
         )
 
     def parse(self, payload: bytes, ctx: MessageContext) -> list[Measurement]:

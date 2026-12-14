@@ -32,8 +32,7 @@ def build_context(sub: Subscription, topic: str) -> MessageContext:
     def level(idx: int | None) -> str | None:
         return parts[idx] if idx is not None and idx < len(parts) else None
 
-    return MessageContext(topic, level(sub.site_level), level(sub.device_level),
-                          datetime.now(UTC))
+    return MessageContext(topic, level(sub.site_level), level(sub.device_level), datetime.now(UTC))
 
 
 @dataclass

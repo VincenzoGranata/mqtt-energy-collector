@@ -103,8 +103,9 @@ def test_engine_tick_runs_heartbeat():
 
 
 def test_build_rule_from_config():
-    rule = build_rule({"type": "threshold", "name": "t", "metric": "x", "max": 1,
-                       "severity": "critical"})
+    rule = build_rule(
+        {"type": "threshold", "name": "t", "metric": "x", "max": 1, "severity": "critical"}
+    )
     assert isinstance(rule, ThresholdRule) and rule.severity is Severity.CRITICAL
     with pytest.raises(ValueError):
         build_rule({"type": "nope", "name": "x"})

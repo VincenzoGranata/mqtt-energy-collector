@@ -59,7 +59,8 @@ class SimulatedInverter:
         return {
             "ac_power_w": round(power, 1),
             "dc_voltage_v": round(580 + 60 * solar_fraction(now) + self.rng.gauss(0, 3), 1)
-            if power > 0 else 0.0,
+            if power > 0
+            else 0.0,
             "energy_today_wh": round(self.energy_today_wh, 1),
             "temperature_c": round(25 + 0.025 * irr + self.rng.gauss(0, 0.5), 1),
         }
@@ -70,11 +71,16 @@ class SimulatedInverter:
                 "device": {"serial": self.device_id},
                 "ts": now.isoformat().replace("+00:00", "Z"),
                 "data": {
-                    "ac": {"power": {"value": round(reading["ac_power_w"] / 1000, 3),
-                                     "unit": "kW"}},
+                    "ac": {
+                        "power": {"value": round(reading["ac_power_w"] / 1000, 3), "unit": "kW"}
+                    },
                     "dc": {"voltage": {"value": reading["dc_voltage_v"], "unit": "V"}},
-                    "energy": {"today": {"value": round(reading["energy_today_wh"] / 1000, 3),
-                                         "unit": "kWh"}},
+                    "energy": {
+                        "today": {
+                            "value": round(reading["energy_today_wh"] / 1000, 3),
+                            "unit": "kWh",
+                        }
+                    },
                     "temperature": {"value": reading["temperature_c"], "unit": "C"},
                 },
             }
@@ -119,22 +125,35 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     rng = random.Random(args.seed)
     inverters = [
-        SimulatedInverter(f"INV-{i + 1:03d}", args.site, args.peak_kw * 1000 * rng.uniform(0.9, 1.1),
-                          FORMATS[i % len(FORMATS)], random.Random(rng.random()))
+        SimulatedInverter(
+            f"INV-{i + 1:03d}",
+            args.site,
+            args.peak_kw * 1000 * rng.uniform(0.9, 1.1),
+            FORMATS[i % len(FORMATS)],
+            random.Random(rng.random()),
+        )
         for i in range(args.inverters)
     ]
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="energy-simulator")
     client.connect_async(args.host, args.port)
     client.loop_start()
-    log.info("publishing %d inverters + 1 datalogger to %s:%d every %.0fs",
-             len(inverters), args.host, args.port, args.interval)
+    log.info(
+        "publishing %d inverters + 1 datalogger to %s:%d every %.0fs",
+        len(inverters),
+        args.host,
+        args.port,
+        args.interval,
+    )
     try:
         while True:
             now = datetime.now(UTC)
             for inv in inverters:
                 client.publish(inv.topic, inv.payload(inv.step(now, args.interval), now), qos=1)
-            client.publish(f"site/{args.site}/datalogger/ENV-001/telemetry",
-                           datalogger_payload("ENV-001", now, rng), qos=1)
+            client.publish(
+                f"site/{args.site}/datalogger/ENV-001/telemetry",
+                datalogger_payload("ENV-001", now, rng),
+                qos=1,
+            )
             time.sleep(args.interval)
     except KeyboardInterrupt:
         pass

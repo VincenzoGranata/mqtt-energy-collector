@@ -29,8 +29,12 @@ def test_yaml_and_env_override(tmp_path):
     cfg.write_text(YAML)
     s = load_settings(
         cfg,
-        env={"EC_MQTT__PORT": "8883", "EC_MQTT__TLS": "true", "EC_STORAGE__INFLUX_URL": "none",
-             "EC_LOG_LEVEL": "DEBUG"},
+        env={
+            "EC_MQTT__PORT": "8883",
+            "EC_MQTT__TLS": "true",
+            "EC_STORAGE__INFLUX_URL": "none",
+            "EC_LOG_LEVEL": "DEBUG",
+        },
     )
     assert s.mqtt.host == "broker.local"
     assert s.mqtt.port == 8883 and s.mqtt.tls is True

@@ -23,7 +23,10 @@ NESTED = b"""{
   }
 }"""
 
-FLAT = b'{"id": "INV-002", "time": 1748779200, "pac": "3950W", "e_day": "12.7kWh", "t_int": "38.2\xc2\xb0C"}'
+FLAT = (
+    b'{"id": "INV-002", "time": 1748779200, "pac": "3950W", '
+    b'"e_day": "12.7kWh", "t_int": "38.2\xc2\xb0C"}'
+)
 
 CSV = b"ENV-01;2025-06-01T12:00:00Z;irr=845W/m2;t_amb=27.4C;t_mod=48.1C"
 
